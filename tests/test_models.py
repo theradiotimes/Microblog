@@ -1,11 +1,7 @@
 from sqlalchemy import CheckConstraint, UniqueConstraint
 
 from app.core.database import Base
-from app.models.follow import Follow
-from app.models.like import Like
-from app.models.media import Media
-from app.models.tweet import Tweet
-from app.models.user import User
+from app.models import Follow, Like, Media, Tweet, User
 
 
 def test_all_tables_registered() -> None:
