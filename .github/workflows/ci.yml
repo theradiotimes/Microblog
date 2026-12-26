@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: quality and tests
+    runs-on: ubuntu-latest
+
+    env:
+      DATABASE_URL: postgresql+asyncpg://microblog:ci_placeholder@localhost:5432/microblog
+
+    steps:
+      - name: check repo
+        uses: actions/checkout@v6
+
+      - name: install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: setup python
+        run: uv python install 3.12
+
+      - name: install dependencies
+        run: uv sync --frozen
+
+      - name: check imports by isort
+        run: uv run --frozen isort --check-only app/ tests/
+
+      - name: check format by black
+        run: uv run --frozen black --check app/ tests/
+
+      - name: lint by flake8
+        run: uv run --frozen flake8 app/ tests/
+
+      - name: check types by mypy
+        run: uv run --frozen mypy app/ tests/
+
+      - name: run tests
+        run: uv run --frozen python -m pytest -v
+
+  security:
+    name: gitleaks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: check full history
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: scan secrets
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
