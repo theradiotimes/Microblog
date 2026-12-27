@@ -21,3 +21,9 @@ class UserProfileResponse(BaseModel):
 
     result: bool = True
     user: UserProfile
+
+
+class OperationResponse(BaseModel):
+    """результат успешной операции"""
+
+    result: bool = True
